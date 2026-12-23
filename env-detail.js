@@ -8,7 +8,12 @@ const SOURCES = {
  S4:['景澤創意 Vision Union：八德埤塘自然生態公園環境教育推廣計畫（受桃園市政府工務局、八德區公所委託，2017–2026）','https://www.visionunion.com.tw/environmentaleducationpromotionplanofbadepondecologicalparkintaoyuan'],
  S5:['自由時報，2026-05-18：八德埤塘年度清淤工程','https://news.ltn.com.tw/news/Taoyuan/breakingnews/5441415'],
  S6:['蕃新聞（News586），2025-11-25：八德埤塘公民參與成果','https://n.yam.com/Article/20251125746821'],
- S7:['微笑台灣：在八德埤塘生態公園，感受初冬陽光的溫度','https://smiletaiwan.cw.com.tw/article/1208']
+ S7:['微笑台灣：在八德埤塘生態公園，感受初冬陽光的溫度','https://smiletaiwan.cw.com.tw/article/1208'],
+ S8:['Escamilla, Scaroni & White（2024），An Introduction to Floating Wetlands for Stormwater Ponds，Clemson Cooperative Extension LGP 1185','https://lgpress.clemson.edu/?p=3924'],
+ S9:['石栢岡（2006），〈人工浮島水生植物交互作用對水質淨化之影響〉，臺灣大學生物環境系統工程學系碩士論文','https://tdr.lib.ntu.edu.tw/handle/123456789/33457'],
+ S10:['USDA Forest Service（2007），Wetland Trail Design and Construction，Boardwalk 章節','https://www.fs.usda.gov/t-d/pubs/htmlpubs/htm07232804/page07.htm'],
+ S11:['教育部臺灣客家語常用詞辭典：器物「塘涵」','https://hakkadict.moe.edu.tw/static/resource/器物/113_029_塘涵.pdf'],
+ S12:['經濟部水利署（2016），《海岸防護設施規劃設計手冊》，透水式木樁列','https://www.nlma.gov.tw/uploads/files/9d3a66ce8014b5341863bf75fd7d19c5.pdf']
 };
 const FURTHER = '延伸閱讀（我們沒有讀到原文）：吳思儒等（2024），〈遊客餵食行為對於流路型埤塘水質影響：以八德埤塘自然生態公園為例〉，《農業工程學報》第 70 卷第 2 期。';
 
