@@ -40,6 +40,22 @@ h1{font-size:clamp(22px,4vw,34px)}
 #sheet .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 44px;max-width:1000px}
 #sheet h3{margin:0 0 4px;font-size:19px}#sheet p{margin:0 0 12px}
 #sheet a{color:var(--ink);display:inline-block;padding:8px 0}
+#sheet .in{max-width:1000px}
+#sheet .tag{display:inline-block;background:var(--rust);color:#fff;font-weight:700;font-size:14px;padding:3px 12px;border-radius:20px;margin-bottom:10px}
+#sheet .key{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-size:clamp(19px,2.6vw,24px);line-height:1.5;margin:0 0 22px;color:#fff;border-left:5px solid var(--rust);padding-left:14px}
+#sheet sup{color:#f3a184;font-size:12px;margin-left:1px}
+#sheet .box{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:22px 0 0}
+#sheet .box h3{color:#f3a184}
+#sheet .f{font:600 clamp(17px,2.4vw,21px)/1.5 "Cambria Math","Times New Roman",serif;letter-spacing:.02em;background:#ffffff0d;border-radius:8px;padding:6px 12px;margin:6px 0;overflow-x:auto}
+#sheet .note{color:var(--soft);font-size:15px;margin-top:10px}
+#sheet ul{margin:0;padding-left:1.2em}#sheet li{margin:0 0 6px}
+#sheet .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+#sheet ol{margin:6px 0 0;padding-left:1.6em;font-size:14px;color:var(--soft)}#sheet ol a{padding:2px 0;color:var(--soft)}
+#sheet .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 22px}
+#sheet .flow button{background:var(--deep);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;line-height:1.35;flex:1 1 140px}
+#sheet .flow button:hover{border-color:var(--rust)}
+#sheet .flow b{display:block;font-size:18px}#sheet .flow em{font-style:normal;color:#f3a184;font-weight:700;margin-right:6px}#sheet .flow small{color:var(--soft);font-size:13px}
+#sheet .fine{color:var(--soft);font-size:13px;margin-top:18px}
 </style>
 <main>
  <canvas id="view" tabindex="0" aria-label="360 度環景，拖曳或用方向鍵轉動"></canvas>
@@ -49,6 +65,7 @@ h1{font-size:clamp(22px,4vw,34px)}
   <button id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
   <button id="spin" aria-label="自動轉動" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg></button>
+  <button id="flowbtn" aria-label="水的旅程總覽"><svg viewBox="0 0 24 24"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/></svg></button>
   <button id="about" aria-label="關於公園與資料來源"><svg viewBox="0 0 24 24"><path d="M12 11v6M12 7v.01"/><circle cx="12" cy="12" r="9"/></svg></button>
  </div>
  <div id="msg" role="status"><span>照片載入中</span></div>
@@ -73,6 +90,7 @@ nav [aria-current]{color:var(--ink);font-weight:700}nav [aria-current] em{backgr
 <section id="card"><div><h2></h2><p></p></div><div class="acts"><button id="read">工程與藝術</button><button id="shot"></button></div></section>
 <nav aria-label="沿著水的路線"></nav>
 <script src="tour-data.js"></script>
+<script src="env-detail.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),W=2576,H=1288,D=Math.PI/180,cv=$('#view');
@@ -174,8 +192,12 @@ async function show(n,turn){ // turn：換拍法時保持看著同一個方向
  finally{clearTimeout(slow)}
 }
 // 六個環境工程點位照順序前後走，最後一站回到起點；藝術站不在路線上，只提供回起點
-const ROUTE=TOUR.filter(k=>!k.flat);
+const ROUTE=TOUR.filter(k=>!k.gallery),GAL=TOUR.filter(k=>k.gallery);
 function links(){
+ if(cur.gallery){const j=GAL.indexOf(cur),out=[];
+  if(j>0)out.push({g:GAL[j-1],t:'上一件：'+GAL[j-1].name,p:cur.prev,c:'go back'});
+  out.push(j<GAL.length-1?{g:GAL[j+1],t:'下一件：'+GAL[j+1].name,p:cur.next,c:'go'}:{g:ROUTE[0],t:'回到起點',p:cur.next,c:'go'});
+  return out}
  const i=ROUTE.indexOf(cur),end=i<0||i===ROUTE.length-1,out=[];
  if(i>0)out.push({g:ROUTE[i-1],t:'回到'+ROUTE[i-1].name,p:cur.prev,c:'go back'});
  const g=end?ROUTE[0]:ROUTE[i+1];out.push({g,t:end?'回到起點':'前往'+g.name,p:cur.next,c:'go'});
@@ -183,12 +205,12 @@ function links(){
 }
 function go(id,first){
  cur=TOUR.find(k=>k.id===id)||TOUR[0];$('#sheet').hidden=true;$('#spots').replaceChildren();$('#pop').hidden=true;
- $('#card h2').textContent=cur.name;$('#card p').textContent=cur.lead;$('#read').textContent=cur.button||'工程與藝術';
- [...$('nav').children].forEach((b,i)=>TOUR[i]===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ $('#card h2').textContent=cur.gallery?'〈'+cur.name+'〉':cur.name;$('#card p').textContent=cur.lead+(cur.where?'（'+cur.where+'）':'');$('#read').textContent=cur.button||'環工解說';
+ [...$('nav').children].forEach(b=>b.st===cur||(b.st.gallery&&cur.gallery)?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
  if(!first)try{history.replaceState(null,'','#'+cur.id)}catch(e){}
  show(0);
 }
-for(const s of TOUR){const b=document.createElement('button'),n=document.createElement('em');n.textContent=s.no;b.append(n,icon(s.tab));b.setAttribute('aria-label',s.name);b.onclick=()=>go(s.id);$('nav').append(b)}
+for(const s of [...ROUTE,GAL[0]]){const b=document.createElement('button'),n=document.createElement('em');b.st=s;n.textContent=s.no;b.append(n,icon(s.gallery?'藝術站':s.tab));b.setAttribute('aria-label',s.gallery?'藝術站':s.name);b.onclick=()=>go(s.id);$('nav').append(b)}
 
 function sheet(title,parts,links=[]){
  const s=$('#sheet');s.replaceChildren();
@@ -199,12 +221,45 @@ function sheet(title,parts,links=[]){
  for(const[t,u]of links){const a=document.createElement('a');a.href=u;a.textContent=t;const p=document.createElement('div');p.append(a);s.append(p)}
  s.hidden=false;s.scrollTop=0;x.focus();
 }
-$('#read').onclick=()=>$('#sheet').hidden?sheet(cur.name,cur.parts||[['工程',cur.eng],['藝術',cur.art]]):$('#sheet').hidden=true;
+// 精細解說：引用標記 [S1] 換成上標數字，文末列出處
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function cite(text,used){const f=document.createDocumentFragment();
+ for(const seg of text.split(/(\[S\d+\]|\[延伸閱讀\])/)){const m=seg.match(/^\[(S\d+|延伸閱讀)\]$/);
+  if(m){let n=used.indexOf(m[1]);if(n<0){used.push(m[1]);n=used.length-1}f.append(el('sup','', '['+(n+1)+']'))}else if(seg)f.append(seg)}
+ return f}
+function para(h,t,used){const d=el('div');d.append(el('h3','',h));const p=el('p');p.append(cite(t,used));d.append(p);return d}
+function refs(used,extra=[]){for(const k of extra)if(!used.includes(k))used.push(k);
+ const d=el('div','box');d.append(el('h3','','資料來源'));const o=el('ol');
+ for(const k of used){const li=el('li');if(k==='延伸閱讀')li.textContent=FURTHER;else{const a=el('a','',SOURCES[k][0]);a.href=SOURCES[k][1];a.target='_blank';a.rel='noopener';li.append(a)}o.append(li)}
+ d.append(o);return d}
+function openSheet(build){const s=$('#sheet');s.replaceChildren();
+ const x=el('button','x','×');x.style.cssText='right:12px;top:12px';x.setAttribute('aria-label','關閉');x.onclick=()=>s.hidden=true;
+ const w=el('div','in');s.append(x,w);build(w);s.hidden=false;s.scrollTop=0;x.focus()}
+function envSheet(st){const D=DETAIL[st.id],used=[];openSheet(w=>{
+ w.append(el('span','tag',D.step),el('h2','',st.no+'　'+st.name),el('p','key',D.key));
+ const g=el('div','two');for(const[a,b]of D.parts)g.append(para(a,b,used));w.append(g);
+ const m=el('div','box');m.append(el('h3','',D.math.title));for(const f of D.math.f){const e=el('div','f');e.innerHTML=f;m.append(e)}
+ const n=el('p','note');n.innerHTML=D.math.note;m.append(n);w.append(m);
+ const c=el('div','cols'),ob=el('div','box'),ul=el('ul');ob.append(el('h3','','照片裡看得到的'));for(const o of D.observe)ul.append(el('li','',o));ob.append(ul);
+ const is=el('div','box');is.append(para('課題與維護',D.issue,used));const ar=el('div','box');ar.append(para('藝術觀察',st.art,used));
+ c.append(ob,is);w.append(c,ar,refs(used,D.refs),el('p','fine','沒有標出處的內容，是依照一般環境工程原理或照片觀察撰寫。公式用來說明原理，沒有代入園區的實測數據。'))})}
+function artSheet(st){const used=[];openSheet(w=>{
+ w.append(el('span','tag','藝術站．'+(GAL.indexOf(st)+1)+' / '+GAL.length),el('h2','','〈'+st.name+'〉'),el('p','key',st.lead+(st.where?'（'+st.where+'）':'')));
+ const g=el('div','two');for(const[a,b]of st.parts)g.append(para(a,b,used));w.append(g);
+ if(used.length)w.append(refs(used));
+ w.append(el('p','fine','賞析是我們看照片寫下的觀察和解讀，不代表創作者或設計者的說法。'))})}
+function flowSheet(){const O=OVERVIEW,used=[];openSheet(w=>{
+ w.append(el('span','tag','總覽'),el('h2','',O.title),el('p','key',O.key));
+ const fl=el('div','flow');for(const[no,t,d]of O.steps){const st=ROUTE.find(k=>String(k.no)===no),b=el('button');const bb=el('b');bb.append(el('em','',no),t);b.append(bb,el('small','',d));b.onclick=()=>go(st.id);fl.append(b)}
+ w.append(fl);const g=el('div','two');for(const[a,b]of O.parts)g.append(para(a,b,used));w.append(g,refs(used),el('p','fine',O.note))})}
+$('#read').onclick=()=>{if(!$('#sheet').hidden){$('#sheet').hidden=true;return}cur.gallery?artSheet(cur):DETAIL[cur.id]?envSheet(cur):sheet(cur.name,cur.parts||[['工程',cur.eng],['藝術',cur.art]])};
+$('#flowbtn').onclick=()=>$('#sheet').hidden?flowSheet():$('#sheet').hidden=true;
 $('#about').onclick=()=>sheet('八德埤塘自然生態公園',[
- ['公園基本資料','位於桃園市八德區興豐路旁，佔地約 5 公頃，民國 97 年 7 月完工啟用，園內有 10 個生態池，曾獲「桃園縣城鄉景觀大賞」第一名金質獎。'],
+ ['公園基本資料','位於桃園市八德區興豐路旁，佔地約 5 公頃，民國 97 年 7 月完工啟用，園內有 10 個生態池，曾獲「桃園縣城鄉景觀大賞」第一名金質獎。2018 年通過環境教育設施場所認證。'],
  ['現在的課題','池水長期有優養化問題，區公所以清淤、移除外來魚種、保存台灣萍蓬草等方式改善水質。'],
- ['關於照片','環景照為小組實地拍攝，木構餐廳為一般照片。拍攝者的身影已移除，底部以水面色調填補，路人經過模糊處理。解說中的構造描述來自照片觀察與一般工程原理。']],
- [['資料來源：桃園市八德區公所','https://www.bade-land.tycg.gov.tw/cp.aspx?n=14535'],['資料來源：自由時報，八德埤塘清淤工程','https://news.ltn.com.tw/news/Taoyuan/breakingnews/5441415']]);
+ ['關於照片','環景照為小組實地拍攝；藝術站的四件作品是一般照片。拍攝者的身影已移除，底部以水面色調填補，路人經過模糊處理，照片也已移除拍攝地點等隱藏資訊。'],
+ ['關於解說','每一站的「環工解說」整理自公開資料、一般環境工程原理和照片觀察，出處列在各頁最下方。']],
+ Object.values(SOURCES));
 $('#pop .x').onclick=()=>$('#pop').hidden=true;
 $('#shot').onclick=()=>{const n=(shot+1)%cur.shots.length;show(n,cur.shots[n].dx-cur.shots[shot].dx)};
 const zoom=k=>{if(cur.flat){zm=Math.max(1,Math.min(4,zm/k));dirty=true;return}fov=Math.max(35,Math.min(92,fov*k));dirty=true};
