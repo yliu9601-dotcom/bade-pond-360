@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>八德埤塘 360 導覽</title>
+<meta name="claude:search" content="八德埤塘自然生態公園的 360 度網頁導覽。拖曳環景照片看四周，沿著水的路線走過六個點位，再到木構餐廳看藝術工程，點熱點讀解說，也能切換同一地點的不同拍法。畫面是全螢幕環景照，配深綠與鐵紅色介面。又稱虛擬導覽、virtual tour、全景導覽。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--pond:#12312a;--deep:#0b211c;--ink:#f3f6ec;--soft:#c3d2c4;--rust:#d9532c;--line:#3b5f52}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-weight:700;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{flex:1;position:relative;overflow:hidden;background:var(--pond)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+header{position:absolute;left:16px;top:14px;right:76px;pointer-events:none;text-shadow:0 1px 10px #000a,0 0 2px #000c}
+h1{font-size:clamp(22px,4vw,34px)}
+.tools{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+.tools button{width:48px;height:48px;border-radius:12px;background:#12312ae0;display:grid;place-items:center}
+.tools button[aria-pressed=true]{background:var(--rust)}
+.tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#spots button{position:absolute;left:0;top:0;padding:0;width:44px;height:44px;margin:-22px;will-change:transform}
+#spots i{display:block;width:26px;height:26px;margin:9px;border-radius:50%;background:var(--ink);border:7px solid var(--rust);box-shadow:0 2px 10px #0009}
+#spots .go{width:auto;height:44px;margin:-22px 0 0;padding:0 14px;border-radius:22px;background:var(--rust);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 2px 12px #0008}
+#spots .back{background:var(--pond);border:2px solid var(--ink)}
+#spots .go[data-side=l]::before{content:"‹ "}#spots .go[data-side=r]::after{content:" ›"}
+#pop{position:absolute;left:12px;right:12px;bottom:12px;max-width:400px;background:var(--ink);color:#14271f;border-radius:14px;padding:12px 52px 14px 16px;box-shadow:0 6px 24px #0007}
+#pop b{font-size:17px}#pop p{margin:2px 0 0}
+.x{position:absolute;right:4px;top:4px;width:44px;font-size:24px;line-height:1}
+#msg{position:absolute;inset:auto 0 45%;text-align:center;pointer-events:none}
+#msg span{background:#0b211ce6;padding:10px 18px;border-radius:24px;display:inline-block}
+#sheet{position:absolute;inset:0;background:var(--pond);overflow:auto;padding:20px max(20px,5vw) 28px}
+#sheet h2{font-size:30px;margin:0 52px 14px 0}
+#sheet .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 44px;max-width:1000px}
+#sheet h3{margin:0 0 4px;font-size:19px}#sheet p{margin:0 0 12px}
+#sheet a{color:var(--ink);display:inline-block;padding:8px 0}
+</style>
+<main>
+ <canvas id="view" tabindex="0" aria-label="360 度環景，拖曳或用方向鍵轉動"></canvas>
+ <div id="spots"></div>
+ <header><h1>八德埤塘 360 導覽</h1></header>
+ <div class="tools">
+  <button id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="spin" aria-label="自動轉動" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg></button>
+  <button id="about" aria-label="關於公園與資料來源"><svg viewBox="0 0 24 24"><path d="M12 11v6M12 7v.01"/><circle cx="12" cy="12" r="9"/></svg></button>
+ </div>
+ <div id="msg" role="status"><span>照片載入中</span></div>
+ <div id="pop" hidden><button class="x" aria-label="關閉">×</button><b></b><p></p></div>
+ <section id="sheet" hidden></section>
+</main>
+<style>
+#card{background:var(--pond);padding:12px max(16px,3vw) 10px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+#card>div:first-child{flex:1 1 300px}
+#card h2{font-size:26px}#card p{margin:3px 0 0;color:var(--soft)}
+.acts{display:flex;gap:8px}
+.acts button{border-radius:10px;padding:0 16px;font-weight:500;border:1.5px solid var(--line)}
+.acts #read{background:var(--rust);border-color:var(--rust);font-weight:700}
+nav{background:var(--deep);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:10px 6px max(10px,env(safe-area-inset-bottom))}
+nav button{position:relative;padding:0 3px;font-size:13px;line-height:1.3;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:5px}
+nav button::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:4px;background:var(--line)}
+nav button:first-child::before,nav button:last-child::before{display:none}nav span{white-space:pre-line;text-align:center}
+nav em{position:relative;z-index:1;font-style:normal;font-weight:700;font-size:15px;width:34px;height:34px;line-height:34px;border-radius:50%;background:var(--line);color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:700}nav [aria-current] em{background:var(--rust)}
+@media(max-height:480px){#card p{display:none}#card{padding-block:4px}nav{padding-block:4px}nav em{display:none}nav button::before{display:none}}
+</style>
+<section id="card"><div><h2></h2><p></p></div><div class="acts"><button id="read">工程與藝術</button><button id="shot"></button></div></section>
+<nav aria-label="沿著水的路線"></nav>
+<script src="tour-data.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),W=2576,H=1288,D=Math.PI/180,cv=$('#view');
+const lon=x=>(x/W-.5)*360,lat=y=>(.5-y/H)*180;
+const gl=cv.getContext('webgl2',{antialias:false});
+let cur=null,live=null,shot=0,yaw=0,pitch=0,fov=innerHeight>innerWidth?82:72,fade=1,spin=false,dirty=true,seq=0,last=0,U={};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,tex=[],cache={};
+const say=t=>{$('#msg').hidden=!t;$('#msg span').textContent=t||''};
+const icon=t=>{const e=document.createElement('span');e.textContent=t;return e};
+
+if(gl){
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+ const p=gl.createProgram();
+ gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
+ out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,0.,1.);}`));
+ gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;in vec2 q;out vec4 o;uniform vec2 k;uniform vec3 F,R,V;uniform float m,ya;uniform vec4 ra,rb;uniform sampler2D a,b;
+ vec4 px(sampler2D s,vec3 d,float r,vec4 f){if(f.z>0.)return textureLod(s,f.xy+vec2(q.x,-q.y)*f.zw,0.);return textureLod(s,vec2(atan(d.x,-d.z)/6.2831853+.5+r,.5-asin(clamp(d.y,-1.,1.))/3.14159265),0.);}
+ void main(){vec3 d=normalize(F+q.x*k.x*R+q.y*k.y*V);o=mix(px(a,d,ya,ra),px(b,d,0.,rb),m);}`));
+ gl.linkProgram(p);gl.useProgram(p);
+ for(const n of['k','F','R','V','m','ya','a','b','ra','rb'])U[n]=gl.getUniformLocation(p,n);
+ for(let i=0;i<2;i++){tex[i]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([18,49,42,255]));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+}
+let front=0,shift=0,fx=.5,fy=.5,zm=1,rect=[0,0,0,0],old4=rect;
+// 平面照片：算出畫面能看到照片的哪一塊，並限制不要拖出邊界
+function flat(asp){const ia=cur.flat[0]/cur.flat[1],hv=Math.min(.5,.5*ia/asp)/zm,hu=hv*asp/ia;
+ fx=Math.max(hu,Math.min(1-hu,fx));fy=Math.max(hv,Math.min(1-hv,fy));return[fx,fy,hu,hv]}
+const load=f=>cache[f]??=fetch('img/'+f+'.jpg').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(createImageBitmap).catch(e=>{delete cache[f];throw e});
+
+function axes(){const a=yaw*D,b=pitch*D,c=Math.cos,s=Math.sin;return{F:[c(b)*s(a),s(b),-c(b)*c(a)],R:[c(a),0,s(a)],V:[-s(b)*s(a),c(b),s(b)*c(a)]}}
+// 前後站的按鈕貼在場景裡的方向上；轉到看不見時，停在畫面邊緣並用箭頭指出要往哪邊轉
+let placed=[];
+function place(e,A,kh,kv,w,h){
+ let x,y;
+ if(rect[2]){x=(e.u-rect[0])/rect[2];y=(rect[1]-e.v)/rect[3]}
+ else{const o=e.lon*D,l=e.lat*D,d=[Math.cos(l)*Math.sin(o),Math.sin(l),-Math.cos(l)*Math.cos(o)],dot=v=>d[0]*v[0]+d[1]*v[1]+d[2]*v[2],z=dot(A.F),s=dot(A.R);
+  if(z>.15){x=s/z/kh;y=dot(A.V)/z/kv}else{x=s<0?-9:9;y=Math.tan((e.lat-pitch)*D)/kv}}
+ const m=e.half+(12),px=(x+1)/2*w,X=Math.max(m,Math.min(w-m,px)),side=px<0?'l':px>w?'r':'';
+ let Y=Math.max(70,Math.min(h-34,(1-y)/2*h));
+ if(X+e.half>w-68&&Y<262)Y=Math.min(262,h-34);
+ // 兩顆按鈕碰在一起時，上下錯開
+ for(const o of placed)if(Math.abs(X-o.X)<e.half+o.half+8&&Math.abs(Y-o.Y)<52)Y=o.Y+52>h-26?o.Y-52:o.Y+52;
+ placed.push({X,Y,half:e.half});
+ if(e.dataset.side!==side)e.dataset.side=side;
+ e.style.visibility='visible';e.style.transform=`translate(${X}px,${Y}px) translateX(-50%)`;
+}
+function draw(t){
+ requestAnimationFrame(draw);
+ const dt=Math.min(60,t-last);last=t;
+ if(spin&&!cur?.flat){yaw+=dt*.005;dirty=true}
+ if(fade<1){fade=calm?1:Math.min(1,fade+dt/450);dirty=true}
+ const r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);dirty=true}
+ if(!dirty||!cur||!h)return;dirty=false;
+ // 不讓視角低到只看見底部的水面色塊
+ pitch=Math.max(Math.min(0,-52+fov/2),Math.min(80,pitch));
+ const kv=Math.tan(fov*D/2),kh=kv*w/h,A=axes();
+ rect=cur.flat&&live===cur?flat(w/h):[0,0,0,0];
+ if(gl){gl.uniform4fv(U.ra,old4);gl.uniform4fv(U.rb,rect);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.k,kh,kv);gl.uniform3fv(U.F,A.F);gl.uniform3fv(U.R,A.R);gl.uniform3fv(U.V,A.V);
+  gl.uniform1i(U.a,1-front);gl.uniform1i(U.b,front);gl.uniform1f(U.m,fade);gl.uniform1f(U.ya,shift);gl.drawArrays(gl.TRIANGLES,0,3)}
+ placed=[];
+ for(const e of $('#spots').children){
+  if(e.go){place(e,A,kh,kv,w,h);continue}
+  if(rect[2]){const x=(e.u-rect[0])/rect[2],y=(rect[1]-e.v)/rect[3];e.style.visibility=Math.abs(x)<1&&Math.abs(y)<1?'visible':'hidden';e.style.transform=`translate(${(x+1)/2*w}px,${(1-y)/2*h}px)`;continue}
+  const o=e.lon*D,l=e.lat*D,d=[Math.cos(l)*Math.sin(o),Math.sin(l),-Math.cos(l)*Math.cos(o)],dot=v=>d[0]*v[0]+d[1]*v[1]+d[2]*v[2],z=dot(A.F);
+  const x=dot(A.R)/z/kh,y=dot(A.V)/z/kv,on=z>.1&&Math.abs(x)<1.05&&Math.abs(y)<1.02;
+  e.style.visibility=on?'visible':'hidden';
+  if(on)e.style.transform=`translate(${(x+1)/2*w}px,${(1-y)/2*h}px)`+'';
+ }
+}
+function spots(){
+ const s=cur.shots[shot],box=$('#spots');box.replaceChildren();$('#pop').hidden=true;
+ for(const p of cur.spots){
+  if(p.only&&!p.only.includes(s.f))continue;
+  const e=document.createElement('button');e.lon=lon(p.x+s.dx);e.lat=lat(p.y);if(cur.flat){e.u=p.x/cur.flat[0];e.v=p.y/cur.flat[1]}
+  {e.setAttribute('aria-label',p.t);e.append(document.createElement('i'));e.onclick=()=>{$('#pop b').textContent=p.t;$('#pop p').textContent=p.d;$('#pop').hidden=false}}
+  box.append(e);
+ }
+ for(const l of links()){
+  const e=document.createElement('button');e.className=l.c;e.textContent=l.t;e.go=true;
+  e.lon=lon(l.p[0]+s.dx);e.lat=lat(l.p[1]);if(cur.flat){e.u=l.p[0]/cur.flat[0];e.v=l.p[1]/cur.flat[1]}
+  e.onclick=()=>go(l.g.id);box.append(e);e.half=e.offsetWidth/2;
+ }
+}
+async function show(n,turn){ // turn：換拍法時保持看著同一個方向
+ const s=cur.shots[n],mine=++seq,slow=setTimeout(()=>say('照片載入中'),180);
+ try{
+  const im=await load(s.f);if(mine!==seq)return;
+  const old=yaw;old4=rect;live=cur;$('#spin').hidden=!!cur.flat;$('#shot').hidden=cur.shots.length<2;
+  if(cur.flat){fx=cur.view[0]/cur.flat[0];fy=cur.view[1]/cur.flat[1];zm=1}else if(turn!=null)yaw+=turn/W*360;else{yaw=lon(cur.view[0]);pitch=lat(cur.view[1])}
+  shot=n;
+  if(gl){front=1-front;gl.activeTexture(gl.TEXTURE0+front);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);shift=(old-yaw)/360;fade=0}
+  $('#shot').textContent=`換拍法 ${n+1}/${cur.shots.length}`;spots();dirty=true;
+  if(gl)say('');else say('這個瀏覽器無法顯示環景，請換新版 Chrome 或 Safari');
+  const nx=TOUR[(TOUR.indexOf(cur)+1)%TOUR.length];load(nx.shots[0].f).catch(()=>{});
+ }catch(e){if(mine===seq)say('照片沒有載入成功，請再點一次點位')}
+ finally{clearTimeout(slow)}
+}
+// 六個環境工程點位照順序前後走，最後一站回到起點；藝術站不在路線上，只提供回起點
+const ROUTE=TOUR.filter(k=>!k.flat);
+function links(){
+ const i=ROUTE.indexOf(cur),end=i<0||i===ROUTE.length-1,out=[];
+ if(i>0)out.push({g:ROUTE[i-1],t:'回到'+ROUTE[i-1].name,p:cur.prev,c:'go back'});
+ const g=end?ROUTE[0]:ROUTE[i+1];out.push({g,t:end?'回到起點':'前往'+g.name,p:cur.next,c:'go'});
+ return out;
+}
+function go(id,first){
+ cur=TOUR.find(k=>k.id===id)||TOUR[0];$('#sheet').hidden=true;$('#spots').replaceChildren();$('#pop').hidden=true;
+ $('#card h2').textContent=cur.name;$('#card p').textContent=cur.lead;$('#read').textContent=cur.button||'工程與藝術';
+ [...$('nav').children].forEach((b,i)=>TOUR[i]===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ if(!first)try{history.replaceState(null,'','#'+cur.id)}catch(e){}
+ show(0);
+}
+for(const s of TOUR){const b=document.createElement('button'),n=document.createElement('em');n.textContent=s.no;b.append(n,icon(s.tab));b.setAttribute('aria-label',s.name);b.onclick=()=>go(s.id);$('nav').append(b)}
+
+function sheet(title,parts,links=[]){
+ const s=$('#sheet');s.replaceChildren();
+ const x=document.createElement('button');x.className='x';x.style.cssText='right:12px;top:12px';x.setAttribute('aria-label','關閉');x.textContent='×';x.onclick=()=>s.hidden=true;
+ const h=document.createElement('h2');h.textContent=title;const g=document.createElement('div');g.className='two';
+ for(const[a,b]of parts){const d=document.createElement('div'),i=document.createElement('h3'),p=document.createElement('p');i.textContent=a;p.textContent=b;d.append(i,p);g.append(d)}
+ s.append(x,h,g);
+ for(const[t,u]of links){const a=document.createElement('a');a.href=u;a.textContent=t;const p=document.createElement('div');p.append(a);s.append(p)}
+ s.hidden=false;s.scrollTop=0;x.focus();
+}
+$('#read').onclick=()=>$('#sheet').hidden?sheet(cur.name,cur.parts||[['工程',cur.eng],['藝術',cur.art]]):$('#sheet').hidden=true;
+$('#about').onclick=()=>sheet('八德埤塘自然生態公園',[
+ ['公園基本資料','位於桃園市八德區興豐路旁，佔地約 5 公頃，民國 97 年 7 月完工啟用，園內有 10 個生態池，曾獲「桃園縣城鄉景觀大賞」第一名金質獎。'],
+ ['現在的課題','池水長期有優養化問題，區公所以清淤、移除外來魚種、保存台灣萍蓬草等方式改善水質。'],
+ ['關於照片','環景照為小組實地拍攝，木構餐廳為一般照片。拍攝者的身影已移除，底部以水面色調填補，路人經過模糊處理。解說中的構造描述來自照片觀察與一般工程原理。']],
+ [['資料來源：桃園市八德區公所','https://www.bade-land.tycg.gov.tw/cp.aspx?n=14535'],['資料來源：自由時報，八德埤塘清淤工程','https://news.ltn.com.tw/news/Taoyuan/breakingnews/5441415']]);
+$('#pop .x').onclick=()=>$('#pop').hidden=true;
+$('#shot').onclick=()=>{const n=(shot+1)%cur.shots.length;show(n,cur.shots[n].dx-cur.shots[shot].dx)};
+const zoom=k=>{if(cur.flat){zm=Math.max(1,Math.min(4,zm/k));dirty=true;return}fov=Math.max(35,Math.min(92,fov*k));dirty=true};
+$('#zin').onclick=()=>zoom(.85);$('#zout').onclick=()=>zoom(1/.85);
+const setSpin=v=>{spin=v;$('#spin').setAttribute('aria-pressed',v)};$('#spin').onclick=()=>setSpin(!spin);
+const pt=new Map();let gap=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);gap=0;cv.classList.add('drag');setSpin(false)};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;
+ if(pt.size===1&&cur.flat){fx-=(e.clientX-o[0])/cv.clientWidth*2*rect[2];fy-=(e.clientY-o[1])/cv.clientHeight*2*rect[3];dirty=true}
+ else if(pt.size===1){const k=fov/cv.clientHeight;yaw-=(e.clientX-o[0])*k;pitch+=(e.clientY-o[1])*k;dirty=true}
+ pt.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pt.size===2){const[a,b]=[...pt.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g}};
+cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);gap=0;if(!pt.size)cv.classList.remove('drag')};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').hidden=$('#pop').hidden=true}
+ const m={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(m&&$('#sheet').hidden){if(cur.flat){fx+=m[0]*.01;fy-=m[1]*.01}else{yaw+=m[0];pitch+=m[1]}dirty=true;e.preventDefault()}});
+addEventListener('hashchange',()=>go(location.hash.slice(1),true));
+go(location.hash.slice(1),true);requestAnimationFrame(draw);
+}
+</script></body></html>
