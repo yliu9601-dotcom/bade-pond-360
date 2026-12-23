@@ -34,6 +34,8 @@ h1{font-size:clamp(22px,4vw,34px)}
 #pop b{font-size:17px}#pop p{margin:2px 0 0}
 #pop .more h4{margin:12px 0 2px;font-size:15px;color:#7a3b1c}#pop .more p{line-height:1.6}#pop .more sup{font-size:11px;color:#7a3b1c}
 #pop .x{position:sticky;top:-8px;float:right;margin:-8px -48px 0 0;background:var(--ink);border-radius:50%}
+#pop .more img{display:block;width:100%;max-height:42vh;object-fit:cover;border-radius:10px;margin:10px 0 6px}
+#pop .gobtn{margin:4px 0 2px;padding:8px 14px;border-radius:20px;background:var(--rust);color:#fff;font-weight:700}
 #pop .src{margin:12px 0 0;padding:8px 0 0 18px;border-top:1px solid #14271f33;font-size:12px}#pop .src a{color:#14271f}
 .x{position:absolute;right:4px;top:4px;width:44px;font-size:24px;line-height:1}
 #msg{position:absolute;inset:auto 0 45%;text-align:center;pointer-events:none}
@@ -168,6 +170,8 @@ function draw(t){
 }
 function openPop(p){const pop=$('#pop'),box=pop.querySelector('.more'),used=[];
  pop.querySelector('b').textContent=p.t;pop.querySelector(':scope>p').textContent=p.d;box.replaceChildren();
+ if(p.img){const im=el('img');im.src='img/'+p.img+'.jpg';im.alt=p.t;im.loading='lazy';box.append(im)}
+ if(p.go){const b=el('button','gobtn','看完整賞析 ›');b.onclick=()=>go(p.go);box.append(b)}
  for(const[h,t]of p.more||[]){box.append(el('h4','',h));const q=el('p');q.append(cite(t,used));box.append(q)}
  if(used.length){const o=el('ol','src');for(const k of used){const li=el('li'),a=el('a','',SOURCES[k][0]);a.href=SOURCES[k][1];a.target='_blank';a.rel='noopener';li.append(a);o.append(li)}box.append(o)}
  pop.hidden=false;pop.scrollTop=0}
