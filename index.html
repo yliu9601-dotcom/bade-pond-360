@@ -32,7 +32,7 @@ h1{font-size:clamp(22px,4vw,34px)}
 #spots .go[data-side=l]::before{content:"‹ "}#spots .go[data-side=r]::after{content:" ›"}
 #pop{position:absolute;left:12px;right:12px;bottom:12px;max-width:460px;max-height:min(64vh,560px);overflow:auto;overscroll-behavior:contain;background:var(--ink);color:#14271f;border-radius:14px;padding:12px 52px 14px 16px;box-shadow:0 6px 24px #0007}
 #pop b{font-size:17px}#pop p{margin:2px 0 0}
-#pop .more h4{margin:12px 0 2px;font-size:15px;color:#7a3b1c}#pop .more p{line-height:1.6}#pop .more sup{font-size:11px;color:#7a3b1c}
+#pop .more h4{margin:12px 0 2px;font-size:15px;color:#7a3b1c}#pop .more p{line-height:1.6}
 #pop .x{position:sticky;top:-8px;float:right;margin:-8px -48px 0 0;background:var(--ink);border-radius:50%}
 #pop .more img{display:block;width:100%;max-height:42vh;object-fit:cover;border-radius:10px;margin:10px 0 6px}
 #pop .gobtn{margin:4px 0 2px;padding:8px 14px;border-radius:20px;background:var(--rust);color:#fff;font-weight:700}
@@ -48,13 +48,12 @@ h1{font-size:clamp(22px,4vw,34px)}
 #sheet .in{max-width:1000px}
 #sheet .tag{display:inline-block;background:var(--rust);color:#fff;font-weight:700;font-size:14px;padding:3px 12px;border-radius:20px;margin-bottom:10px}
 #sheet .key{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-size:clamp(19px,2.6vw,24px);line-height:1.5;margin:0 0 22px;color:#fff;border-left:5px solid var(--rust);padding-left:14px}
-#sheet sup{color:#f3a184;font-size:12px;margin-left:1px}
 #sheet .box{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:22px 0 0}
 #sheet .box h3{color:#f3a184}
 #sheet .note{color:var(--soft);font-size:15px;margin-top:10px}
 #sheet ul{margin:0;padding-left:1.2em}#sheet li{margin:0 0 6px}
 #sheet .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
-#sheet ol{margin:6px 0 0;padding-left:1.6em;font-size:14px;color:var(--soft)}#sheet ol a{padding:2px 0;color:var(--soft)}
+#sheet .refs{margin:6px 0 0;padding-left:1.6em;font-size:14px;color:var(--soft)}#sheet .refs a{display:inline;padding:0;color:var(--soft)}
 #sheet .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 22px}
 #sheet .flow button{background:var(--deep);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;line-height:1.35;flex:1 1 140px}
 #sheet .flow button:hover{border-color:var(--rust)}
@@ -172,7 +171,7 @@ function openPop(p){const pop=$('#pop'),box=pop.querySelector('.more'),used=[];
  if(p.img){const im=el('img');im.src='img/'+p.img+'.jpg';im.alt=p.t;im.loading='lazy';box.append(im)}
  if(p.go){const b=el('button','gobtn','看完整賞析 ›');b.onclick=()=>go(p.go);box.append(b)}
  for(const[h,t]of p.more||[]){box.append(el('h4','',h));const q=el('p');q.append(cite(t,used));box.append(q)}
- if(used.length){const o=el('ol','src');for(const k of used){const li=el('li'),a=el('a','',SOURCES[k][0]);a.href=SOURCES[k][1];a.target='_blank';a.rel='noopener';li.append(a);o.append(li)}box.append(o)}
+ if(used.length){const o=el('ul','src');for(const k of used){const li=el('li'),a=el('a','',SOURCES[k][0]);a.href=SOURCES[k][1];a.target='_blank';a.rel='noopener';li.append(a);o.append(li)}box.append(o)}
  pop.hidden=false;pop.scrollTop=0}
 function spots(){
  const s=cur.shots[shot],box=$('#spots');box.replaceChildren();$('#pop').hidden=true;
@@ -232,15 +231,14 @@ function sheet(title,parts,links=[]){
  for(const[t,u]of links){const a=document.createElement('a');a.href=u;a.textContent=t;const p=document.createElement('div');p.append(a);s.append(p)}
  s.hidden=false;s.scrollTop=0;x.focus();
 }
-// 精細解說：引用標記 [S1] 換成上標數字，文末列出處
+// 精細解說：文字裡的 [S1] 標記不會顯示，只用來在文末列出資料來源
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-function cite(text,used){const f=document.createDocumentFragment();
- for(const seg of text.split(/(\[S\d+\]|\[延伸閱讀\])/)){const m=seg.match(/^\[(S\d+|延伸閱讀)\]$/);
-  if(m){let n=used.indexOf(m[1]);if(n<0){used.push(m[1]);n=used.length-1}f.append(el('sup','', '['+(n+1)+']'))}else if(seg)f.append(seg)}
- return f}
+function cite(text,used){
+ for(const m of text.matchAll(/\[(S\d+|延伸閱讀)\]/g))if(!used.includes(m[1]))used.push(m[1]);
+ return document.createTextNode(text.replace(/\s*\[(S\d+|延伸閱讀)\]/g,''))}
 function para(h,t,used){const d=el('div');d.append(el('h3','',h));const p=el('p');p.append(cite(t,used));d.append(p);return d}
 function refs(used,extra=[]){for(const k of extra)if(!used.includes(k))used.push(k);
- const d=el('div','box');d.append(el('h3','','資料來源'));const o=el('ol');
+ const d=el('div','box');d.append(el('h3','','資料來源'));const o=el('ul','refs');
  for(const k of used){const li=el('li');if(k==='延伸閱讀')li.textContent=FURTHER;else{const a=el('a','',SOURCES[k][0]);a.href=SOURCES[k][1];a.target='_blank';a.rel='noopener';li.append(a)}o.append(li)}
  d.append(o);return d}
 function openSheet(build){const s=$('#sheet');s.replaceChildren();
@@ -252,7 +250,7 @@ function envSheet(st){const D=DETAIL[st.id],used=[];openSheet(w=>{
  const m=el('div','box');m.append(el('h3','',D.plain.title),el('p','note',D.plain.note));w.append(m);
  const c=el('div','cols'),ob=el('div','box'),ul=el('ul');ob.append(el('h3','','照片裡看得到的'));for(const o of D.observe)ul.append(el('li','',o));ob.append(ul);
  const is=el('div','box');is.append(para('課題與維護',D.issue,used));const ar=el('div','box');ar.append(para('藝術觀察',st.art,used));
- c.append(ob,is);w.append(c,ar,refs(used,D.refs),el('p','fine','沒有標出處的內容，是依照一般環境工程原理或照片觀察撰寫。舉例用的數字不是園區實測。'))})}
+ c.append(ob,is);w.append(c,ar,refs(used,D.refs),el('p','fine','內容整理自上面的資料來源、一般環境工程原理和照片觀察。舉例用的數字不是園區實測。'))})}
 function artSheet(st){const used=[];openSheet(w=>{
  w.append(el('span','tag','藝術站．'+(GAL.indexOf(st)+1)+' / '+GAL.length),el('h2','','〈'+st.name+'〉'),el('p','key',st.lead+(st.where?'（'+st.where+'）':'')));
  const g=el('div','two');for(const[a,b]of st.parts)g.append(para(a,b,used));w.append(g);
