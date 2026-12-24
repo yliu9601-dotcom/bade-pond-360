@@ -51,7 +51,6 @@ h1{font-size:clamp(22px,4vw,34px)}
 #sheet sup{color:#f3a184;font-size:12px;margin-left:1px}
 #sheet .box{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:22px 0 0}
 #sheet .box h3{color:#f3a184}
-#sheet .f{font:600 clamp(17px,2.4vw,21px)/1.5 "Cambria Math","Times New Roman",serif;letter-spacing:.02em;background:#ffffff0d;border-radius:8px;padding:6px 12px;margin:6px 0;overflow-x:auto}
 #sheet .note{color:var(--soft);font-size:15px;margin-top:10px}
 #sheet ul{margin:0;padding-left:1.2em}#sheet li{margin:0 0 6px}
 #sheet .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
@@ -250,11 +249,10 @@ function openSheet(build){const s=$('#sheet');s.replaceChildren();
 function envSheet(st){const D=DETAIL[st.id],used=[];openSheet(w=>{
  w.append(el('span','tag',D.step),el('h2','',st.no+'　'+st.name),el('p','key',D.key));
  const g=el('div','two');for(const[a,b]of D.parts)g.append(para(a,b,used));w.append(g);
- const m=el('div','box');m.append(el('h3','',D.math.title));for(const f of D.math.f){const e=el('div','f');e.innerHTML=f;m.append(e)}
- const n=el('p','note');n.innerHTML=D.math.note;m.append(n);w.append(m);
+ const m=el('div','box');m.append(el('h3','',D.plain.title),el('p','note',D.plain.note));w.append(m);
  const c=el('div','cols'),ob=el('div','box'),ul=el('ul');ob.append(el('h3','','照片裡看得到的'));for(const o of D.observe)ul.append(el('li','',o));ob.append(ul);
  const is=el('div','box');is.append(para('課題與維護',D.issue,used));const ar=el('div','box');ar.append(para('藝術觀察',st.art,used));
- c.append(ob,is);w.append(c,ar,refs(used,D.refs),el('p','fine','沒有標出處的內容，是依照一般環境工程原理或照片觀察撰寫。公式用來說明原理，沒有代入園區的實測數據。'))})}
+ c.append(ob,is);w.append(c,ar,refs(used,D.refs),el('p','fine','沒有標出處的內容，是依照一般環境工程原理或照片觀察撰寫。舉例用的數字不是園區實測。'))})}
 function artSheet(st){const used=[];openSheet(w=>{
  w.append(el('span','tag','藝術站．'+(GAL.indexOf(st)+1)+' / '+GAL.length),el('h2','','〈'+st.name+'〉'),el('p','key',st.lead+(st.where?'（'+st.where+'）':'')));
  const g=el('div','two');for(const[a,b]of st.parts)g.append(para(a,b,used));w.append(g);
